@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sangam Lab Admin Portal | Repair & Spare Ticket Desk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            950: '#040812',
+                            900: '#091122',
+                            850: '#0e172a',
+                            800: '#162138',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen">
+
+    <!-- ==================== OWNER PIN LOCK SCREEN ==================== -->
+    <div id="admin-lock-screen" class="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-3xl bg-slate-900 border border-slate-800 p-8 shadow-2xl space-y-6 text-center">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-400 to-emerald-500 p-0.5 mx-auto shadow-lg shadow-cyan-500/20">
+                <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center text-cyan-400 text-2xl">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+            </div>
+            <div>
+                <span class="text-xs font-mono text-emerald-400 uppercase tracking-widest">Sangam Computers • Belagavi</span>
+                <h1 class="text-2xl font-black text-white mt-1">Owner &amp; Lab Admin Login</h1>
+                <p class="text-xs text-slate-400 mt-1">Connected live to your main customer website bookings</p>
+            </div>
+
+            <form id="pin-login-form" class="space-y-4">
+                <div>
+                    <label for="admin-pin-input" class="block text-xs font-mono text-slate-400 mb-2">ENTER LAB PIN (Default: 1234)</label>
+                    <input type="password" id="admin-pin-input" maxlength="8" required placeholder="••••"
+                           class="w-full text-center tracking-[0.5em] text-2xl font-mono px-4 py-3.5 rounded-2xl bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:outline-none text-white">
+                </div>
+                <p id="pin-error-msg" class="hidden text-xs text-rose-400 font-mono">Incorrect PIN. Try default PIN: 1234</p>
+                <button type="submit" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg transition-all">
+                    Unlock Lab Dashboard
+                </button>
+            </form>
+
+            <a href="sangam_computers_technologies (1).html" class="inline-flex items-center gap-2 text-xs text-slate-400 hover:text-cyan-400 transition-colors">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Back to Public Website</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN ADMIN DASHBOARD ==================== -->
+    <div id="admin-main-app" class="hidden">
+        <!-- Top Header -->
+        <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-xl border-b border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-microchip"></i>
+                    </div>
+                    <div>
+                        <span class="block text-base sm:text-lg font-extrabold text-white leading-none">
+                            SANGAM <span class="text-cyan-400">LAB ADMIN</span>
+                        </span>
+                        <span class="block text-[11px] font-mono text-emerald-400 mt-1">
+                            ● LIVE SYNC WITH MAIN WEBSITE
+                        </span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2.5">
+                    <a href="sangam_computers_technologies (1).html" target="_blank" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold inline-flex items-center gap-2">
+                        <i class="fa-solid fa-globe text-cyan-400"></i>
+                        <span class="hidden sm:inline">View Public Site</span>
+                    </a>
+                    <button type="button" id="sync-now-btn" class="px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-semibold inline-flex items-center gap-2">
+                        <i class="fa-solid fa-rotate"></i>
+                        <span>Sync</span>
+                    </button>
+                    <button type="button" id="lock-admin-btn" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-rose-500/20 border border-slate-700 text-slate-300 hover:text-rose-300 text-xs font-semibold inline-flex items-center gap-2">
+                        <i class="fa-solid fa-lock"></i>
+                        <span>Lock</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+            <!-- KPI Summary Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+                    <span class="text-xs font-mono text-slate-400">TOTAL TICKETS</span>
+                    <div id="stat-total" class="text-3xl font-black text-white font-mono mt-1">0</div>
+                </div>
+                <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+                    <span class="text-xs font-mono text-cyan-400">NEW / PENDING</span>
+                    <div id="stat-new" class="text-3xl font-black text-cyan-400 font-mono mt-1">0</div>
+                </div>
+                <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+                    <span class="text-xs font-mono text-amber-400">ON BENCH / REPAIRING</span>
+                    <div id="stat-progress" class="text-3xl font-black text-amber-400 font-mono mt-1">0</div>
+                </div>
+                <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+                    <span class="text-xs font-mono text-emerald-400">COMPLETED</span>
+                    <div id="stat-completed" class="text-3xl font-black text-emerald-400 font-mono mt-1">0</div>
+                </div>
+            </div>
+
+            <!-- Shop Configuration & Filters Bar -->
+            <div class="p-5 rounded-3xl bg-slate-900 border border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-3 text-xs">
+                    <div class="flex items-center gap-2 bg-slate-950 px-3 py-2 rounded-xl border border-slate-800">
+                        <i class="fa-brands fa-whatsapp text-emerald-400 text-base"></i>
+                        <span class="text-slate-400">Shop WhatsApp:</span>
+                        <input type="tel" id="admin-shop-wa" value="919845012345" class="bg-transparent font-mono text-cyan-300 w-32 focus:outline-none">
+                    </div>
+                    <div class="flex items-center gap-2 bg-slate-950 px-3 py-2 rounded-xl border border-slate-800">
+                        <i class="fa-solid fa-key text-cyan-400"></i>
+                        <span class="text-slate-400">Lab PIN:</span>
+                        <input type="text" id="admin-new-pin" maxlength="8" placeholder="Change PIN" class="bg-transparent font-mono text-white w-24 focus:outline-none">
+                        <button type="button" id="save-pin-btn" class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-semibold hover:bg-cyan-500/30">Save</button>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" data-status-filter="all" class="admin-filter-btn px-3.5 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-xs">All</button>
+                    <button type="button" data-status-filter="New" class="admin-filter-btn px-3.5 py-2 rounded-xl bg-slate-950 text-slate-300 border border-slate-800 font-semibold text-xs">New</button>
+                    <button type="button" data-status-filter="In Progress" class="admin-filter-btn px-3.5 py-2 rounded-xl bg-slate-950 text-slate-300 border border-slate-800 font-semibold text-xs">In Progress</button>
+                    <button type="button" data-status-filter="Completed" class="admin-filter-btn px-3.5 py-2 rounded-xl bg-slate-950 text-slate-300 border border-slate-800 font-semibold text-xs">Completed</button>
+                    <button type="button" id="admin-clear-btn" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-semibold text-xs ml-1">
+                        Clear All
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Tickets Feed -->
+            <div id="admin-tickets-container" class="space-y-4">
+                <!-- Tickets rendered dynamically from shared localStorage -->
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const STORAGE_KEY = 'sangam_lab_tickets_v1';
+            const SHOP_WA_KEY = 'sangam_shop_wa_number';
+            const ADMIN_PIN_KEY = 'sangam_admin_pin_v1';
+            const WINDOW_NAME_PREFIX = 'SANGAM_LAB_SYNC::';
+
+            const lockScreen = document.getElementById('admin-lock-screen');
+            const mainApp = document.getElementById('admin-main-app');
+            const pinForm = document.getElementById('pin-login-form');
+            const pinInput = document.getElementById('admin-pin-input');
+            const pinError = document.getElementById('pin-error-msg');
+            const lockAdminBtn = document.getElementById('lock-admin-btn');
+            const syncNowBtn = document.getElementById('sync-now-btn');
+
+            const shopWaInput = document.getElementById('admin-shop-wa');
+            const newPinInput = document.getElementById('admin-new-pin');
+            const savePinBtn = document.getElementById('save-pin-btn');
+            const clearBtn = document.getElementById('admin-clear-btn');
+            const ticketsContainer = document.getElementById('admin-tickets-container');
+            const filterBtns = document.querySelectorAll('.admin-filter-btn');
+
+            let activeFilter = 'all';
+            let syncChannel = null;
+            try {
+                if ('BroadcastChannel' in window) {
+                    syncChannel = new BroadcastChannel('sangam_lab_sync_channel');
+                    syncChannel.addEventListener('message', (event) => {
+                        if (event.data && (event.data.type === 'TICKETS_UPDATED' || event.data.type === 'SHOP_WA_UPDATED')) {
+                            if (event.data.shopWa) {
+                                shopWaInput.value = event.data.shopWa;
+                            }
+                            if (!mainApp.classList.contains('hidden')) {
+                                renderDashboard();
+                            }
+                        }
+                    });
+                }
+            } catch (err) {}
+
+            function getStoredPin() {
+                return localStorage.getItem(ADMIN_PIN_KEY) || '1234';
+            }
+
+            // PIN Authentication
+            pinForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (pinInput.value.trim() === getStoredPin()) {
+                    pinError.classList.add('hidden');
+                    lockScreen.classList.add('hidden');
+                    mainApp.classList.remove('hidden');
+                    renderDashboard();
+                } else {
+                    pinError.classList.remove('hidden');
+                    pinInput.value = '';
+                }
+            });
+
+            lockAdminBtn.addEventListener('click', () => {
+                mainApp.classList.add('hidden');
+                lockScreen.classList.remove('hidden');
+                pinInput.value = '';
+            });
+
+            // Shop WhatsApp & PIN Settings
+            const savedWa = localStorage.getItem(SHOP_WA_KEY);
+            if (savedWa) shopWaInput.value = savedWa;
+
+            shopWaInput.addEventListener('change', () => {
+                const cleaned = shopWaInput.value.replace(/\D/g, '') || '919845012345';
+                shopWaInput.value = cleaned;
+                try { localStorage.setItem(SHOP_WA_KEY, cleaned); } catch (err) {}
+                try {
+                    const prev = (window.name && window.name.startsWith(WINDOW_NAME_PREFIX))
+                        ? JSON.parse(window.name.slice(WINDOW_NAME_PREFIX.length))
+                        : {};
+                    window.name = WINDOW_NAME_PREFIX + JSON.stringify({ ...prev, shopWa: cleaned });
+                } catch (err) {}
+                try {
+                    syncChannel?.postMessage({ type: 'SHOP_WA_UPDATED', shopWa: cleaned });
+                } catch (err) {}
+            });
+
+            savePinBtn.addEventListener('click', () => {
+                const nextPin = newPinInput.value.trim();
+                if (nextPin.length >= 4) {
+                    localStorage.setItem(ADMIN_PIN_KEY, nextPin);
+                    newPinInput.value = '';
+                    savePinBtn.textContent = 'Updated!';
+                    setTimeout(() => { savePinBtn.textContent = 'Save'; }, 1800);
+                }
+            });
+
+            function loadTickets() {
+                let list = [];
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) list = JSON.parse(raw) || [];
+                } catch (err) {}
+
+                try {
+                    if (window.name && window.name.startsWith(WINDOW_NAME_PREFIX)) {
+                        const state = JSON.parse(window.name.slice(WINDOW_NAME_PREFIX.length));
+                        if (Array.isArray(state?.tickets)) {
+                            const map = new Map();
+                            [...list, ...state.tickets].forEach((item) => {
+                                if (item && item.ticketId) map.set(item.ticketId, item);
+                            });
+                            list = Array.from(map.values());
+                            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (err) {}
+                        }
+                    }
+                } catch (err) {}
+
+                return list;
+            }
+
+            function saveTickets(list) {
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (err) {}
+                try {
+                    const prev = (window.name && window.name.startsWith(WINDOW_NAME_PREFIX))
+                        ? JSON.parse(window.name.slice(WINDOW_NAME_PREFIX.length))
+                        : {};
+                    window.name = WINDOW_NAME_PREFIX + JSON.stringify({ ...prev, tickets: list });
+                } catch (err) {}
+                try {
+                    syncChannel?.postMessage({ type: 'TICKETS_UPDATED', tickets: list });
+                } catch (err) {}
+                renderDashboard();
+            }
+
+            syncNowBtn?.addEventListener('click', () => {
+                renderDashboard();
+                syncNowBtn.innerHTML = '<i class="fa-solid fa-check"></i><span>Synced</span>';
+                setTimeout(() => {
+                    syncNowBtn.innerHTML = '<i class="fa-solid fa-rotate"></i><span>Sync</span>';
+                }, 1200);
+            });
+
+            function renderDashboard() {
+                const allTickets = loadTickets();
+
+                // Update Stats
+                document.getElementById('stat-total').textContent = allTickets.length;
+                document.getElementById('stat-new').textContent = allTickets.filter(t => (t.status || 'New') === 'New').length;
+                document.getElementById('stat-progress').textContent = allTickets.filter(t => t.status === 'In Progress').length;
+                document.getElementById('stat-completed').textContent = allTickets.filter(t => t.status === 'Completed').length;
+
+                const visible = activeFilter === 'all'
+                    ? allTickets
+                    : allTickets.filter(t => (t.status || 'New') === activeFilter);
+
+                if (visible.length === 0) {
+                    ticketsContainer.innerHTML = `
+                        <div class="rounded-3xl bg-slate-900 border border-slate-800 p-12 text-center space-y-3">
+                            <div class="w-14 h-14 rounded-2xl bg-slate-800 text-cyan-400 flex items-center justify-center text-2xl mx-auto">
+                                <i class="fa-solid fa-inbox"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-white">No Tickets in "${activeFilter}" View</h3>
+                            <p class="text-xs text-slate-400 max-w-md mx-auto">
+                                New repair bookings and spare part enquiries submitted on your main website automatically appear here in real time.
+                            </p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                ticketsContainer.innerHTML = visible.map((t) => {
+                    const realIdx = allTickets.findIndex(item => item.ticketId === t.ticketId);
+                    const status = t.status || 'New';
+                    const statusBadgeClass = status === 'Completed'
+                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                        : status === 'In Progress'
+                            ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                            : 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40';
+
+                    const cleanPhone = (t.phone || '').replace(/\D/g, '');
+                    const waPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+                    const replyMsg = `Hello ${t.name}, this is Sangam Computers & Technologies (Belagavi). Update on your ${t.type} (${t.ticketId}) for ${t.device}: Status is now "${status}".`;
+
+                    return `
+                        <div class="p-6 rounded-3xl bg-slate-900 border border-slate-800 hover:border-slate-700 transition-all space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-3 py-1 rounded-xl bg-slate-950 border border-slate-700 text-cyan-400 font-mono text-xs font-bold">${t.ticketId}</span>
+                                    <span class="px-3 py-1 rounded-xl bg-slate-800 text-slate-200 font-mono text-xs">${t.type}</span>
+                                    <span class="px-3 py-1 rounded-xl border font-mono text-xs font-bold ${statusBadgeClass}">${status}</span>
+                                </div>
+                                <span class="text-xs font-mono text-slate-500">${t.createdAt}</span>
+                            </div>
+
+                            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm bg-slate-950/70 p-4 rounded-2xl border border-slate-800/80">
+                                <div>
+                                    <span class="block text-[11px] font-mono text-slate-500">CUSTOMER</span>
+                                    <span class="font-bold text-white">${t.name}</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[11px] font-mono text-slate-500">MOBILE / WHATSAPP</span>
+                                    <a href="tel:${t.phone}" class="font-mono text-cyan-400 hover:underline">${t.phone}</a>
+                                </div>
+                                <div>
+                                    <span class="block text-[11px] font-mono text-slate-500">DEVICE / MODEL</span>
+                                    <span class="text-slate-200">${t.device}</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[11px] font-mono text-slate-500">SERVICE / PART</span>
+                                    <span class="font-semibold text-emerald-400">${t.issue}</span>
+                                </div>
+                            </div>
+
+                            ${t.notes ? `<div class="text-xs text-slate-300 bg-slate-950/50 px-4 py-2.5 rounded-xl border border-slate-800/70"><strong class="text-slate-400">Customer Notes:</strong> ${t.notes}</div>` : ''}
+
+                            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <a href="tel:${t.phone}" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold inline-flex items-center gap-2">
+                                        <i class="fa-solid fa-phone text-cyan-400"></i>
+                                        <span>Call</span>
+                                    </a>
+                                    ${waPhone ? `
+                                    <a href="https://wa.me/${waPhone}?text=${encodeURIComponent(replyMsg)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold inline-flex items-center gap-2">
+                                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                                        <span>WhatsApp Update</span>
+                                    </a>` : ''}
+                                </div>
+
+                                <div class="flex items-center gap-2">
+                                    <select data-ticket-idx="${realIdx}" class="status-select px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-cyan-400 focus:outline-none">
+                                        <option value="New" ${status === 'New' ? 'selected' : ''}>Status: New</option>
+                                        <option value="In Progress" ${status === 'In Progress' ? 'selected' : ''}>Status: In Progress</option>
+                                        <option value="Completed" ${status === 'Completed' ? 'selected' : ''}>Status: Completed</option>
+                                    </select>
+                                    <button type="button" data-del-idx="${realIdx}" class="delete-btn p-2 rounded-xl bg-slate-950 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-800 transition-colors" title="Delete Ticket">
+                                        <i class="fa-solid fa-trash-can text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                ticketsContainer.querySelectorAll('.status-select').forEach(sel => {
+                    sel.addEventListener('change', () => {
+                        const idx = parseInt(sel.getAttribute('data-ticket-idx'), 10);
+                        const list = loadTickets();
+                        if (list[idx]) {
+                            list[idx].status = sel.value;
+                            saveTickets(list);
+                        }
+                    });
+                });
+
+                ticketsContainer.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const idx = parseInt(btn.getAttribute('data-del-idx'), 10);
+                        const list = loadTickets();
+                        list.splice(idx, 1);
+                        saveTickets(list);
+                    });
+                });
+            }
+
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeFilter = btn.getAttribute('data-status-filter');
+                    filterBtns.forEach(b => {
+                        b.classList.remove('bg-cyan-500', 'text-slate-950', 'font-bold');
+                        b.classList.add('bg-slate-950', 'text-slate-300', 'border', 'border-slate-800');
+                    });
+                    btn.classList.add('bg-cyan-500', 'text-slate-950', 'font-bold');
+                    btn.classList.remove('bg-slate-950', 'text-slate-300', 'border', 'border-slate-800');
+                    renderDashboard();
+                });
+            });
+
+            clearBtn.addEventListener('click', () => {
+                localStorage.removeItem(STORAGE_KEY);
+                renderDashboard();
+            });
+
+            // Live cross-tab sync whenever a customer submits a booking on the main website
+            window.addEventListener('storage', (e) => {
+                if ((e.key === STORAGE_KEY || e.key === SHOP_WA_KEY) && !mainApp.classList.contains('hidden')) {
+                    renderDashboard();
+                }
+            });
+
+            // Periodic background sync check for environments where storage events are restricted
+            setInterval(() => {
+                if (!mainApp.classList.contains('hidden')) {
+                    renderDashboard();
+                }
+            }, 2500);
+        });
+    </script>
+</body>
+</html>
